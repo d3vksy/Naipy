@@ -1,59 +1,91 @@
+"""Tests for sync search client."""
+
 import pytest
 
 from naipy.sync import Search
+from naipy.model import (
+    BlogNaipy,
+    BookNaipy,
+    CafearticleNaipy,
+    DocNaipy,
+    EncycNaipy,
+    ImageNaipy,
+    KinNaipy,
+    ShopNaipy,
+    WebkrNaipy,
+)
 
-# 검색어
-text = "너구리"
-
-# 이미지 검색
-def test_image(sync_search: Search):
-    r = sync_search.image(text)
-    assert r.data
-
-
-# 블로그 검색
-def test_blog(sync_search: Search):
-    r = sync_search.blog(text)
-    assert r.data
-
-
-# 도서 검색
-def test_book(sync_search: Search):
-    r = sync_search.book(text)
-    assert r.data
+SEARCH_QUERY = "네이버"
 
 
-# 백과사전 검색
-def test_encyc(sync_search: Search):
-    r = sync_search.encyc(text)
-    assert r.data
+class TestSyncSearch:
+    """Test synchronous search functionality."""
 
+    def test_image_search(self, sync_search: Search) -> None:
+        """Test image search."""
+        result = sync_search.image(SEARCH_QUERY)
+        assert isinstance(result, ImageNaipy)
+        assert result.data is not None
+        assert isinstance(result.items, list)
 
-# 카페글 검색
-def test_cafearticle(sync_search: Search):
-    r = sync_search.cafearticle(text)
-    assert r.data
+    def test_blog_search(self, sync_search: Search) -> None:
+        """Test blog search."""
+        result = sync_search.blog(SEARCH_QUERY)
+        assert isinstance(result, BlogNaipy)
+        assert result.data is not None
+        assert result.bloggername or result.link
 
+    def test_book_search(self, sync_search: Search) -> None:
+        """Test book search."""
+        result = sync_search.book(SEARCH_QUERY)
+        assert isinstance(result, BookNaipy)
+        assert result.data is not None
 
-# 지식인 검색
-def test_kin(sync_search: Search):
-    r = sync_search.kin(text)
-    assert r.data
+    def test_encyc_search(self, sync_search: Search) -> None:
+        """Test encyclopedia search."""
+        result = sync_search.encyc(SEARCH_QUERY)
+        assert isinstance(result, EncycNaipy)
+        assert result.data is not None
 
+    def test_cafearticle_search(self, sync_search: Search) -> None:
+        """Test cafe article search."""
+        result = sync_search.cafearticle(SEARCH_QUERY)
+        assert isinstance(result, CafearticleNaipy)
+        assert result.data is not None
 
-# 웹사이트 검색
-def test_webkr(sync_search: Search):
-    r = sync_search.webkr(text)
-    assert r.data
+    def test_kin_search(self, sync_search: Search) -> None:
+        """Test Naver Kin search."""
+        result = sync_search.kin(SEARCH_QUERY)
+        assert isinstance(result, KinNaipy)
+        assert result.data is not None
 
+    def test_webkr_search(self, sync_search: Search) -> None:
+        """Test website search."""
+        result = sync_search.webkr(SEARCH_QUERY)
+        assert isinstance(result, WebkrNaipy)
+        assert result.data is not None
 
-# 삼품 검색
-def test_shop(sync_search: Search):
-    r = sync_search.shop(text)
-    assert r.data
+    def test_shop_search(self, sync_search: Search) -> None:
+        """Test shopping search."""
+        result = sync_search.shop(SEARCH_QUERY)
+        assert isinstance(result, ShopNaipy)
+        assert result.data is not None
 
+    def test_doc_search(self, sync_search: Search) -> None:
+        """Test document search."""
+        result = sync_search.doc(SEARCH_QUERY)
+        assert isinstance(result, DocNaipy)
+        assert result.data is not None
 
-# 전문자료 검색
-def test_doc(sync_search: Search):
-    r = sync_search.doc(text)
-    assert r.data
+    def test_search_result_properties(self, sync_search: Search) -> None:
+        """Test search result properties."""
+        result = sync_search.image(SEARCH_QUERY)
+        
+        # Test image-specific properties
+        title = result.title
+        link = result.link
+        thumbnail = result.thumbnail
+        
+        assert isinstance(title, str)
+        assert isinstance(link, str)
+        assert isinstance(thumbnail, str)
