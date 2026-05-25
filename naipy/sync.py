@@ -134,7 +134,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("image", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return ImageNaipy(data=data, **data)
 
     def blog(self, text: str) -> BlogNaipy:
@@ -148,7 +148,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("blog", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return BlogNaipy(data=data, **data)
 
     def book(self, text: str) -> BookNaipy:
@@ -162,7 +162,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("book", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return BookNaipy(data=data, **data)
 
     def encyc(self, text: str) -> EncycNaipy:
@@ -176,7 +176,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("encyc", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return EncycNaipy(data=data, **data)
 
     def cafearticle(self, text: str) -> CafearticleNaipy:
@@ -190,7 +190,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("cafearticle", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return CafearticleNaipy(data=data, **data)
 
     def kin(self, text: str) -> KinNaipy:
@@ -204,7 +204,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("kin", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return KinNaipy(data=data, **data)
 
     def webkr(self, text: str) -> WebkrNaipy:
@@ -218,7 +218,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("webkr", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return WebkrNaipy(data=data, **data)
 
     def shop(self, text: str) -> ShopNaipy:
@@ -232,7 +232,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("shop", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return ShopNaipy(data=data, **data)
 
     def doc(self, text: str) -> DocNaipy:
@@ -246,7 +246,7 @@ class Search(SyncNaipyRequest):
         """
         params = {"query": text}
         data = self.get_search("doc", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return DocNaipy(data=data, **data)
 
 

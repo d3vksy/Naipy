@@ -46,7 +46,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("image", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return ImageNaipy(data=data, **data)
 
     async def blog(self, text: str) -> BlogNaipy:
@@ -60,7 +60,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("blog", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return BlogNaipy(data=data, **data)
 
     async def book(self, text: str) -> BookNaipy:
@@ -74,7 +74,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("book", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return BookNaipy(data=data, **data)
 
     async def encyc(self, text: str) -> EncycNaipy:
@@ -88,7 +88,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("encyc", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return EncycNaipy(data=data, **data)
 
     async def cafearticle(self, text: str) -> CafearticleNaipy:
@@ -102,7 +102,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("cafearticle", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return CafearticleNaipy(data=data, **data)
 
     async def kin(self, text: str) -> KinNaipy:
@@ -116,7 +116,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("kin", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return KinNaipy(data=data, **data)
 
     async def webkr(self, text: str) -> WebkrNaipy:
@@ -130,7 +130,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("webkr", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return WebkrNaipy(data=data, **data)
 
     async def shop(self, text: str) -> ShopNaipy:
@@ -144,7 +144,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("shop", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return ShopNaipy(data=data, **data)
 
     async def doc(self, text: str) -> DocNaipy:
@@ -158,7 +158,7 @@ class Search(NaipyRequest):
         """
         params = {"query": text}
         data = await self.get_search("doc", params=params)
-        data["item"] = random.choice(data["items"])
+        data["item"] = random.choice(data["items"]) if data.get("items") else None
         return DocNaipy(data=data, **data)
 
 

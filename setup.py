@@ -1,13 +1,15 @@
+import re
 import setuptools
 
-from naipy import __version__
+with open("naipy/__init__.py", encoding="utf-8") as f:
+    version = re.search(r'^__version__\s*=\s*[\'"]([^\'"]+)[\'"]', f.read(), re.M).group(1)
 
 with open("README.md", "r", encoding="UTF-8") as fh:
     long_description = fh.read()
 
 setuptools.setup(
     name="naipy",
-    version=__version__,
+    version=version,
     author="devksy",
     author_email="d3vksy@gmail.com",
     description="A simple and efficient Python wrapper for Naver API (Search, Papago Translation)",

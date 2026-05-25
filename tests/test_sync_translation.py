@@ -10,6 +10,7 @@ from naipy.model import DetectNaipy, N2mtNaipy
 TEST_TEXT = "안녕하세요"
 
 
+@pytest.mark.skip(reason="Papago API discontinued 2024-02-29")
 class TestSyncTranslation:
     """Test synchronous translation functionality."""
 
