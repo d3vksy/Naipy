@@ -17,7 +17,7 @@ Naipy는 **네이버 API를 쉽게 사용**할 수 있도록 만든 파이썬 �
 
 - **동기/비동기 모두 지원** - 상황에 맞게 선택해서 사용
 - **9가지 검색 API** - 이미지, 블로그, 도서, 백과사전 등
-- **번역 기능** - 언어감지 및 다중언어 번역 지원
+- ~~**번역 기능** - 언어감지 및 다중언어 번역 지원~~ (Papago API 서비스 종료 2024-02-29)
 - **타입 안정성** - 완벽한 타입 힌팅으로 IDE 자동완성 지원
 - **최신 Python** - Python 3.10+ 표준 준수
 - **포괄적 문서** - 명확한 문서화와 예제 제공
@@ -63,18 +63,11 @@ import asyncio
 from naipy import client
 
 async def main():
-    # 비동기 검색
     search = client.Search()
 
-    # 이미지 검색
     result = await search.image("고양이")
     print(result.title)
     print(result.link)
-
-    # 번역
-    translator = client.Translation()
-    translated = await translator.translation("안녕하세요", "en")
-    print(translated.translatedText)
 
 asyncio.run(main())
 ```
@@ -112,13 +105,15 @@ search = sync.Search(
 | `search.shop(query)`        | 쇼핑 검색          |
 | `search.doc(query)`         | 전문자료 검색      |
 
-### 번역 API
+### ~~번역 API~~ (서비스 종료)
+
+> **Papago API가 2024-02-29부로 종료되었습니다.** 아래 메서드는 더 이상 동작하지 않습니다.
 
 | 메서드                                         | 설명           |
 | ---------------------------------------------- | -------------- |
-| `translator.detect(text)`                      | 언어 감지      |
-| `translator.translation(text, target)`         | 텍스트 번역    |
-| `translator.dual_translation(text, [targets])` | 다중 언어 번역 |
+| ~~`translator.detect(text)`~~                      | 언어 감지      |
+| ~~`translator.translation(text, target)`~~         | 텍스트 번역    |
+| ~~`translator.dual_translation(text, [targets])`~~ | 다중 언어 번역 |
 
 ## 응답 객체
 
@@ -181,24 +176,9 @@ except NaipyException as e:
 
 ## 고급 사용법
 
-### 다중 언어 번역
+### ~~다중 언어 번역~~ (서비스 종료)
 
-```python
-import asyncio
-from naipy import client
-
-async def main():
-    translator = client.Translation()
-    results = await translator.dual_translation(
-        "안녕하세요",
-        ["en", "ja", "zh-CN", "es"]
-    )
-
-    for result in results:
-        print(f"{result.tarLangType}: {result.translatedText}")
-
-asyncio.run(main())
-```
+> Papago API 종료로 인해 동작하지 않습니다.
 
 ### 에러 핸들링 with 재시도
 
