@@ -3,6 +3,8 @@
   <p><strong>누구나 쉽게 사용할 수 있는 네이버 API 래퍼</strong></p>
 </div>
 
+![image](https://user-images.githubusercontent.com/103942316/184539416-9568fad2-24ed-4832-8f01-e2775a89fafe.png)
+
 [![PyPI version](https://img.shields.io/pypi/v/naipy.svg)](https://pypi.python.org/pypi/naipy)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
