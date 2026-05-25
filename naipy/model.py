@@ -1,336 +1,368 @@
-import sys
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 
 @dataclass(frozen=True)
 class BaseNaipy:
+    """Base class for Naipy response models."""
+
     data: Dict[str, Any] = field(repr=False)
-    """데이터 Dict"""
+    """Raw response data from API"""
 
 
 @dataclass(frozen=True)
 class DetectNaipy(BaseNaipy):
+    """Language detection response model."""
+
     langCode: Optional[str] = field(repr=True, compare=True, default=None)
-    """언어코드"""
+    """Detected language code"""
 
 
 @dataclass(frozen=True)
 class N2mtNaipy(BaseNaipy):
+    """Translation response model."""
+
     srcLangType: Optional[str] = field(repr=True, compare=True, default=None)
-    """시작언어"""
+    """Source language type"""
     tarLangType: Optional[str] = field(repr=True, compare=True, default=None)
-    """도착언어"""
+    """Target language type"""
     translatedText: Optional[str] = field(repr=True, compare=True, default=None)
-    """번역된 글자"""
+    """Translated text"""
     engineType: Optional[str] = field(repr=True, compare=True, default=None)
-    """엔진 유형"""
+    """Engine type"""
     pivot: Optional[str] = field(repr=True, compare=True, default=None)
-    """"""
+    """Pivot language"""
     dict: Optional[str] = field(repr=True, compare=True, default=None)
-    """"""
+    """Dictionary information"""
     tarDict: Optional[str] = field(repr=True, compare=True, default=None)
-    """"""
+    """Target dictionary information"""
 
     @property
-    def json(self):
-        """return JSON"""
-        result = {
+    def json(self) -> Dict[str, Any]:
+        """Return JSON representation of translation result."""
+        return {
             "srcLangType": self.srcLangType,
             "tarLangType": self.tarLangType,
             "text": self.translatedText,
         }
-        return result
 
 
 @dataclass(frozen=True)
 class SearchNaipy(BaseNaipy):
+    """Base class for search response models."""
+
     lastBuildDate: Optional[str] = field(repr=True, compare=True, default=None)
-    """검색 결과를 생성한 시간"""
+    """Time when search result was generated"""
     total: Optional[int] = field(repr=True, compare=True, default=None)
-    """검색 결과 문서의 총 개수"""
+    """Total number of search results"""
     start: Optional[int] = field(repr=True, compare=True, default=None)
-    """검색 결과 문서 중, 문서의 시작점"""
+    """Start point of search results"""
     display: Optional[int] = field(repr=True, compare=True, default=None)
-    """검색된 검색 결과의 개수"""
-    items: List[str] = field(repr=True, compare=True, default=None)
-    """데이터 List"""
-    item: List[str] = field(repr=True, compare=True, default=None)
-    """추출할 리스트"""
+    """Number of displayed results"""
+    items: Optional[List[Dict[str, Any]]] = field(repr=True, compare=True, default=None)
+    """List of search result items"""
+    item: Optional[Dict[str, Any]] = field(repr=True, compare=True, default=None)
+    """Single selected item from items"""
 
 
 @dataclass(frozen=True)
 class ImageNaipy(SearchNaipy):
+    """Image search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 이미지의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result image"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 이미지의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result image"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def thumbnail(self) -> str:
-        """검색 결과 이미지의 썸네일 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Thumbnail link of the search result image"""
+        return self.item.get("thumbnail", "") if self.item else ""
 
     @property
     def sizeheight(self) -> str:
-        """검색 결과 이미지의 썸네일 높이"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Thumbnail height of the search result image"""
+        return self.item.get("sizeheight", "") if self.item else ""
 
     @property
     def sizewidth(self) -> str:
-        """검색 결과 이미지의 너비"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Width of the search result image"""
+        return self.item.get("sizewidth", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class BlogNaipy(SearchNaipy):
+    """Blog search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
     @property
     def bloggername(self) -> str:
-        """검색 결과 블로그 포스트를 작성한 블로거의 이름"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Name of the blogger who wrote the post"""
+        return self.item.get("bloggername", "") if self.item else ""
 
     @property
     def bloggerlink(self) -> str:
-        """검색 결과 블로그 포스트를 작성한 블로거의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the blogger"""
+        return self.item.get("bloggerlink", "") if self.item else ""
 
     @property
     def postdate(self) -> str:
-        """포스트 날짜"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Date when the post was published"""
+        return self.item.get("postdate", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class BookNaipy(SearchNaipy):
+    """Book search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def image(self) -> str:
-        """썸네일 이미지의 URL"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """URL of the thumbnail image"""
+        return self.item.get("image", "") if self.item else ""
 
     @property
     def author(self) -> str:
-        """저자 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Author information"""
+        return self.item.get("author", "") if self.item else ""
 
     @property
     def discount(self) -> str:
-        """할인 가격 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Discount price information"""
+        return self.item.get("discount", "") if self.item else ""
 
     @property
     def publisher(self) -> str:
-        """출판사 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Publisher information"""
+        return self.item.get("publisher", "") if self.item else ""
 
     @property
     def pubdate(self) -> str:
-        """출간일 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Publication date information"""
+        return self.item.get("pubdate", "") if self.item else ""
 
     @property
     def isbn(self) -> str:
-        """국제표준도서번호"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """International Standard Book Number"""
+        return self.item.get("isbn", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class EncycNaipy(SearchNaipy):
+    """Encyclopedia search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 사전 정의의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result encyclopedia entry"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 사전의"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result encyclopedia"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def thumbnail(self) -> str:
-        """해당 이미지의 썸네일 link url"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Thumbnail link URL of the image"""
+        return self.item.get("thumbnail", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class CafearticleNaipy(SearchNaipy):
+    """Cafe article search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
     @property
     def cafename(self) -> str:
-        """검색 결과 문서가 작성된 카페 이름"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Name of the cafe where the document was written"""
+        return self.item.get("cafename", "") if self.item else ""
 
     @property
     def cafeurl(self) -> str:
-        """검색 결과 문서가 적성된 카페의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the cafe where the document was written"""
+        return self.item.get("cafeurl", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class KinNaipy(SearchNaipy):
+    """Naver Kin (Q&A) search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class WebkrNaipy(SearchNaipy):
+    """Web search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""
 
 
 @dataclass(frozen=True)
 class ShopNaipy(SearchNaipy):
+    """Shopping search result model."""
+
     @property
     def title(self) -> str:
-        """검색 결과 문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the search result document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트 link"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def image(self) -> str:
-        """썸네일 이미지의 URL"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """URL of the thumbnail image"""
+        return self.item.get("image", "") if self.item else ""
 
     @property
     def lprice(self) -> str:
-        """최저가"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Lowest price"""
+        return self.item.get("lprice", "") if self.item else ""
 
     @property
-    def hprice(self) -> str:
-        """최고가"""
-        if self.item == "":
-            return None
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+    def hprice(self) -> Optional[str]:
+        """Highest price"""
+        return self.item.get("hprice") if self.item and self.item.get("hprice") else None
 
     @property
     def mallName(self) -> str:
-        """쇼핑몰의 상호"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Name of the shopping mall"""
+        return self.item.get("mallName", "") if self.item else ""
 
     @property
-    def productId(self) -> int:
-        """해당 상품에 대한 ID"""
-        return int(self.item[f"{sys._getframe().f_code.co_name}"])
+    def productId(self) -> Optional[int]:
+        """ID of the product"""
+        try:
+            return int(self.item.get("productId", 0)) if self.item else None
+        except (ValueError, TypeError):
+            return None
 
     @property
-    def productType(self) -> int:
-        """상품군 정보"""
-        return int(self.item[f"{sys._getframe().f_code.co_name}"])
+    def productType(self) -> Optional[int]:
+        """Product category information"""
+        try:
+            return int(self.item.get("productType", 0)) if self.item else None
+        except (ValueError, TypeError):
+            return None
 
     @property
     def brand(self) -> str:
-        """해당 상품의 브랜드 명"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Brand name of the product"""
+        return self.item.get("brand", "") if self.item else ""
 
     @property
     def maker(self) -> str:
-        """해당 상품의 제조사 명"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Manufacturer name of the product"""
+        return self.item.get("maker", "") if self.item else ""
 
     @property
     def category(self) -> List[str]:
-        """해당 상품의 제조사 명"""
+        """Product category information"""
+        if not self.item:
+            return []
         result = []
-        for i in range(4):
-            result += self.item[f"{sys._getframe().f_code.co_name}{i+1}"]
+        for i in range(1, 5):
+            cat_key = f"category{i}"
+            if cat_key in self.item:
+                result.append(self.item[cat_key])
         return result
 
 
 @dataclass(frozen=True)
 class DocNaipy(SearchNaipy):
+    """Document search result model."""
+
     @property
     def title(self) -> str:
-        """문서의 제목"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Title of the document"""
+        return self.item.get("title", "") if self.item else ""
 
     @property
     def link(self) -> str:
-        """검색 결과 문서의 하이퍼텍스트"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Hypertext link of the search result document"""
+        return self.item.get("link", "") if self.item else ""
 
     @property
     def description(self) -> str:
-        """검색 결과 문서의 내용을 요약한 패시지 정보"""
-        return self.item[f"{sys._getframe().f_code.co_name}"]
+        """Description of the search result document"""
+        return self.item.get("description", "") if self.item else ""

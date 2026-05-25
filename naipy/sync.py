@@ -1,10 +1,13 @@
+"""Synchronous client for Naipy API."""
+
 import random
 import warnings
-from typing import Dict, Union
+from typing import Any, Dict, List, Union
 
 import requests
 
-from naipy.error import HTTPException
+from naipy.config import COMMON_HEADERS, NAVER_API_BASE_URL, DEFAULT_CLIENT_ID, DEFAULT_CLIENT_SECRET
+from naipy.error import raise_for_status, ValidationError
 from naipy.model import (
     BlogNaipy,
     BookNaipy,
@@ -21,55 +24,113 @@ from naipy.model import (
 
 
 class SyncNaipyRequest:
-    base_url = "https://openapi.naver.com/v1/"
+    """Base class for synchronous HTTP requests to Naver API."""
 
-    def __init__(self, client_id: str = None, client_secret: str = None) -> None:
+    def __init__(self, client_id: str | None = None, client_secret: str | None = None) -> None:
+        """
+        Initialize Naipy sync request handler.
+
+        Args:
+            client_id: Naver API Client ID. Uses sample key if not provided.
+            client_secret: Naver API Client Secret. Uses sample key if not provided.
+        """
         if not client_id or not client_secret:
-            self.client_id = "p7aYK48ehm6TqdhTt_yv"
-            self.client_secret = "UJAqwrxSfQ"
-            warnings.warn("샘플키로 요청합니다.", UserWarning)
+            self.client_id = DEFAULT_CLIENT_ID
+            self.client_secret = DEFAULT_CLIENT_SECRET
+            warnings.warn(
+                "Using sample key. For production use, please provide your own client_id and client_secret "
+                "from https://developers.naver.com",
+                UserWarning,
+                stacklevel=2,
+            )
         else:
             self.client_id = client_id
             self.client_secret = client_secret
 
     def request(
-        self, method: str, endpoint: str, params: Dict[str, Union[str, int]]
-    ) -> Dict[str, Union[str, int]]:
+        self, method: str, endpoint: str, params: Dict[str, Union[str, int]] | None = None
+    ) -> Dict[str, Any]:
+        """
+        Make a synchronous HTTP request to Naver API.
+
+        Args:
+            method: HTTP method (GET, POST, etc.)
+            endpoint: API endpoint path
+            params: Query/form parameters
+
+        Returns:
+            JSON response from API
+
+        Raises:
+            ValidationError: If parameters are invalid
+            HTTPException: If API request fails
+        """
+        if not endpoint:
+            raise ValidationError("Endpoint cannot be empty")
+
         headers = {
+            **COMMON_HEADERS,
             "X-Naver-Client-Id": self.client_id,
             "X-Naver-Client-Secret": self.client_secret,
-            "Content-Type": "application/x-www-form-urlencoded",
         }
-        url = self.base_url + endpoint
-        response = requests.request(method, url=url, headers=headers, params=params)
-        rescode = response.status_code
-        if rescode == 200:
-            return response.json()
-        else:
-            raise HTTPException(f"Error Code : {rescode}")
 
-    def get_search(self, tag: str, params: Dict[str, Union[str, int]]):
+        url = NAVER_API_BASE_URL + endpoint
+
+        response = requests.request(method, url=url, headers=headers, params=params or {})
+        status_code = response.status_code
+
+        if status_code == 200:
+            return response.json()
+
+        error_text = response.text
+        raise_for_status(status_code, error_text)
+
+    def get_search(self, tag: str, params: Dict[str, Union[str, int]] | None = None) -> Dict[str, Any]:
+        """
+        Make a GET request to search API.
+
+        Args:
+            tag: Search type (image, blog, etc.)
+            params: Search parameters
+
+        Returns:
+            JSON response from search API
+        """
         return self.request("GET", f"search/{tag}", params)
 
-    def get_translation(self, tag: str, params: Dict[str, Union[str, int]]):
+    def get_translation(self, tag: str, params: Dict[str, Union[str, int]] | None = None) -> Dict[str, Any]:
+        """
+        Make a POST request to Papago translation API.
+
+        Args:
+            tag: Translation API type (detectLangs, n2mt, etc.)
+            params: Translation parameters
+
+        Returns:
+            JSON response from translation API
+        """
         return self.request("POST", f"papago/{tag}", params)
 
 
 class Search(SyncNaipyRequest):
-    """
-    네이버 검색 라이브러리입니다.<br>(Parameters가 빈칸일시 샘플키로 요청합니다.)
-    #### client_id
-    [네이버개발자센터](https://developers.naver.com/main/)에서 발급받은 `Client ID`를 입력합니다.
-    #### client_secret
-    [네이버개발자센터](https://developers.naver.com/main/)에서 발급받은 `Client Secret`를 입력합니다.
-    """
+    """Synchronous client for Naver Search API.
 
-    def __init__(self, client_id: str = None, client_secret: str = None) -> None:
-        super().__init__(client_id=client_id, client_secret=client_secret)
+    Examples:
+        >>> from naipy import sync
+        >>>
+        >>> search = sync.Search()
+        >>> result = search.image("python")
+        >>> print(result.link)
+    """
 
     def image(self, text: str) -> ImageNaipy:
-        """
-        이미지를 검색합니다.
+        """Search for images.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            ImageNaipy: Image search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("image", params=params)
@@ -77,8 +138,13 @@ class Search(SyncNaipyRequest):
         return ImageNaipy(data=data, **data)
 
     def blog(self, text: str) -> BlogNaipy:
-        """
-        블로그를 검색합니다.
+        """Search for blog posts.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            BlogNaipy: Blog search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("blog", params=params)
@@ -86,8 +152,13 @@ class Search(SyncNaipyRequest):
         return BlogNaipy(data=data, **data)
 
     def book(self, text: str) -> BookNaipy:
-        """
-        도서를 검색합니다.
+        """Search for books.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            BookNaipy: Book search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("book", params=params)
@@ -95,8 +166,13 @@ class Search(SyncNaipyRequest):
         return BookNaipy(data=data, **data)
 
     def encyc(self, text: str) -> EncycNaipy:
-        """
-        백과사전를 검색합니다.
+        """Search for encyclopedia entries.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            EncycNaipy: Encyclopedia search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("encyc", params=params)
@@ -104,8 +180,13 @@ class Search(SyncNaipyRequest):
         return EncycNaipy(data=data, **data)
 
     def cafearticle(self, text: str) -> CafearticleNaipy:
-        """
-        카페글를 검색합니다.
+        """Search for cafe articles.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            CafearticleNaipy: Cafe article search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("cafearticle", params=params)
@@ -113,8 +194,13 @@ class Search(SyncNaipyRequest):
         return CafearticleNaipy(data=data, **data)
 
     def kin(self, text: str) -> KinNaipy:
-        """
-        네이버 지식인을 검색합니다.
+        """Search Naver Kin (Q&A service).
+
+        Args:
+            text: Search query string
+
+        Returns:
+            KinNaipy: Naver Kin search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("kin", params=params)
@@ -122,8 +208,13 @@ class Search(SyncNaipyRequest):
         return KinNaipy(data=data, **data)
 
     def webkr(self, text: str) -> WebkrNaipy:
-        """
-        웹사이트를 검색합니다.
+        """Search websites.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            WebkrNaipy: Website search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("webkr", params=params)
@@ -131,8 +222,13 @@ class Search(SyncNaipyRequest):
         return WebkrNaipy(data=data, **data)
 
     def shop(self, text: str) -> ShopNaipy:
-        """
-        쇼핑을 검색합니다.
+        """Search shopping products.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            ShopNaipy: Shopping search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("shop", params=params)
@@ -140,8 +236,13 @@ class Search(SyncNaipyRequest):
         return ShopNaipy(data=data, **data)
 
     def doc(self, text: str) -> DocNaipy:
-        """
-        전문자료를 검색합니다.
+        """Search for documents.
+
+        Args:
+            text: Search query string
+
+        Returns:
+            DocNaipy: Document search result with random item selected
         """
         params = {"query": text}
         data = self.get_search("doc", params=params)
@@ -150,31 +251,105 @@ class Search(SyncNaipyRequest):
 
 
 class Translation(SyncNaipyRequest):
-    """
-    네이버 번역 라이브러리입니다.<br>(Parameters가 빈칸일시 샘플키로 요청합니다.)
-    #### client_id
-    [네이버개발자센터](https://developers.naver.com/main/)에서 발급받은 `Client ID`를 입력합니다.
-    #### client_secret
-    [네이버개발자센터](https://developers.naver.com/main/)에서 발급받은 `Client Secret`를 입력합니다.
+    """Synchronous client for Naver Papago Translation API.
+
+    .. deprecated:: 3.0.0
+        Papago Translation API support ended on 2024-02-29.
+        This class is no longer functional and will be removed in a future version.
+        See: https://developers.naver.com/notice/article/14501
+
+    Examples:
+        >>> from naipy import sync
+        >>>
+        >>> translator = sync.Translation()
+        >>> result = translator.translation("안녕하세요", "en")
+        >>> print(result.translatedText)
     """
 
-    def __init__(self, client_id: str = None, client_secret: str = None) -> None:
+    def __init__(self, client_id: str | None = None, client_secret: str | None = None) -> None:
+        """Initialize Translation client with deprecation warning."""
+        warnings.warn(
+            "Papago Translation API (detectLangs, n2mt) support ended on 2024-02-29. "
+            "This client is deprecated and will be removed in a future version. "
+            "See: https://developers.naver.com/notice/article/14501",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         super().__init__(client_id=client_id, client_secret=client_secret)
 
     def detect(self, text: str) -> DetectNaipy:
+        """Detect language of text.
+
+        .. deprecated:: 3.0.0
+            This method is no longer functional. Papago API support ended 2024-02-29.
+
+        Args:
+            text: Text to detect language for
+
+        Returns:
+            DetectNaipy: Detected language information
         """
-        언어를 인식합니다. [언어코드표](https://developers.naver.com/docs/papago/papago-nmt-api-reference.md#%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0)
-        """
+        warnings.warn(
+            "detect() is deprecated. Papago API support ended 2024-02-29.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         params = {"query": text}
         data = self.get_translation("detectLangs", params=params)
         return DetectNaipy(data=data, **data)
 
     def translation(self, text: str, target: str) -> N2mtNaipy:
+        """Translate text to target language.
+
+        .. deprecated:: 3.0.0
+            This method is no longer functional. Papago API support ended 2024-02-29.
+
+        Args:
+            text: Text to translate
+            target: Target language code (see Papago docs)
+
+        Returns:
+            N2mtNaipy: Translation result
+
+        Raises:
+            ValidationError: If text or target is invalid
         """
-        문장또는 단어를 번역합니다. `target`파라미터는 [언어코드표](https://developers.naver.com/docs/papago/papago-nmt-api-reference.md#%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0)를 참고해주세요!
-        """
-        source = self.detect(text).langCode
-        params = {"text": text, "source": source, "target": target}
+        warnings.warn(
+            "translation() is deprecated. Papago API support ended 2024-02-29.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        source_lang = self.detect(text).langCode
+        params = {"text": text, "source": source_lang, "target": target}
         data = self.get_translation("n2mt", params=params)
         data = data["message"]["result"]
         return N2mtNaipy(data, **data)
+
+    def dual_translation(self, text: str, targets: List[str]) -> List[N2mtNaipy]:
+        """Translate text to multiple target languages.
+
+        .. deprecated:: 3.0.0
+            This method is no longer functional. Papago API support ended 2024-02-29.
+
+        Args:
+            text: Text to translate
+            targets: List of target language codes
+
+        Returns:
+            List[N2mtNaipy]: Translation results for each target language
+        """
+        warnings.warn(
+            "dual_translation() is deprecated. Papago API support ended 2024-02-29.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        source_lang = self.detect(text).langCode
+
+        results = []
+        for target in targets:
+            params = {"text": text, "source": source_lang, "target": target}
+            data = self.get_translation("n2mt", params=params)
+            data = data["message"]["result"]
+            results.append(N2mtNaipy(data, **data))
+
+        return results
